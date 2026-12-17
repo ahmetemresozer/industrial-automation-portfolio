@@ -1,0 +1,6 @@
+scenario,false_alarm_%,warning_delay_s,fault_delay_s,final_diagnosis
+normal,0.0,,,-
+overload,0.0,40.0,54.0,aşırı yük (akım)
+bearing,0.0,48.0,72.0,rulman/dengesizlik (titreşim)
+cooling,0.0,36.0,64.0,soğutma (sıcaklık)
+jam,0.0,36.0,46.0,sıkışma (akım+titreşim)
