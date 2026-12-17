@@ -1,0 +1,7 @@
+scenario,threshold_false_%,threshold_delay_s,iforest_false_%,iforest_delay_s,hybrid_false_%,hybrid_delay_s
+normal,0.0,,0.0,,0.0,
+overload,0.0,40.0,0.0,34.0,0.0,34.0
+bearing,0.0,48.0,0.0,282.0,0.0,48.0
+cooling,0.0,36.0,7.28,,7.28,36.0
+jam,0.0,36.0,0.0,47.0,0.0,36.0
+subtle_combo,0.0,,0.0,256.0,0.0,256.0
