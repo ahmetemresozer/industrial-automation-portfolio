@@ -63,7 +63,7 @@ def to_signed(v):
     return v - 0x10000 if v >= 0x8000 else v
 
 
-def automatic_tests(port):
+def automatic_tests(port, reads=100):
     c = make_client(port)
     assert c.connect(), f"{port} acilamadi"
 
@@ -139,23 +139,30 @@ def automatic_tests(port):
     # 10) Gecikme ve guvenilirlik olcumu
     c = make_client(port)
     c.connect()
-    N = 100
-    times, errors = [], 0
-    for _ in range(N):
+    N = reads
+    times, failed = [], []
+    t_start = time.perf_counter()
+    for i in range(N):
         t0 = time.perf_counter()
         rr = call(c.read_input_registers, 0, count=8)
         dt = (time.perf_counter() - t0) * 1000
         if classify(rr) == "OK":
             times.append(dt)
         else:
-            errors += 1
+            failed.append(i)
         time.sleep(0.01)
     if times:
-        stat = (f"{N - errors}/{N} basarili, gecikme min/ort/maks = "
+        stat = (f"{N - len(failed)}/{N} basarili, gecikme min/ort/maks = "
                 f"{min(times):.0f}/{statistics.mean(times):.0f}/{max(times):.0f} ms")
     else:
         stat = f"0/{N} basarili"
-    record(10, "100 ardisik okuma (8 register)", "hata yok", stat, errors == 0)
+    note = ""
+    if failed:
+        gaps = [b - a for a, b in zip(failed, failed[1:])]
+        note = f"(basarisiz okuma numaralari: {failed[:20]}; aralarindaki fark: {gaps[:20]})"
+    record(10, f"{N} ardisik okuma (8 register)", "hata yok", stat, not failed, note)
+    print(f"      toplam sure: {time.perf_counter() - t_start:.1f} sn, ortalama dongu: "
+          f"{(time.perf_counter() - t_start) / N * 1000:.0f} ms")
     c.close()
 
 
@@ -219,8 +226,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("port")
     ap.add_argument("--skip-manual", action="store_true")
+    ap.add_argument("--reads", type=int, default=100, help="test 10'daki okuma sayisi")
     args = ap.parse_args()
-    automatic_tests(args.port)
+    automatic_tests(args.port, args.reads)
     if not args.skip_manual:
         manual_tests(args.port)
     save()

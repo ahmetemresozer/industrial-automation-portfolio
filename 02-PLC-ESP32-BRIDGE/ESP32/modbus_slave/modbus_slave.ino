@@ -53,9 +53,16 @@ void setError(uint16_t code) {
   mb.Ireg(IR_SENSOR_STATUS, code == 0 ? 1 : 0);
 }
 
+// v2: sensor adresi bir kez bulunup saklanir. getTempCByIndex() her cagrida
+// 1-Wire hattini yeniden tarar (yavas, kesmeleri kapatir); getTempC(adres) taramaz.
+DeviceAddress sensorAddr;
+bool haveAddress = false;
+
 void readTemperature() {
-  float t = sensors.getTempCByIndex(0);
+  if (!haveAddress) haveAddress = sensors.getAddress(sensorAddr, 0);   // kablo takilinca tekrar bulur
+  float t = haveAddress ? sensors.getTempC(sensorAddr) : DEVICE_DISCONNECTED_C;
   if (t == DEVICE_DISCONNECTED_C || t == 85.0) {   // -127: baglanti yok, 85: acilis degeri
+    haveAddress = false;                            // bir sonraki turda adresi yeniden ara
     setError(2);
     Serial.println("HATA: sicaklik okunamadi");
     return;
@@ -93,7 +100,8 @@ void setup() {
   mb.addHreg(HR_SAMPLE_MS, 1000);
   mb.addCoil(COIL_LED, false);
 
-  if (sensors.getDeviceCount() == 0) {
+  haveAddress = sensors.getAddress(sensorAddr, 0);
+  if (!haveAddress) {
     setError(1);
     Serial.println("UYARI: DS18B20 bulunamadi");
   }

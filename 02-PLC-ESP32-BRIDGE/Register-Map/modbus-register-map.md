@@ -1,6 +1,6 @@
 # Modbus RTU Protokol Dokümanı — ESP32 Sensör Düğümü
 
-Sürüm: 0.1 (taslak) · Proje: 02 PLC & ESP32 Communication Bridge
+Sürüm: 0.2 · Proje: 02 PLC & ESP32 Communication Bridge
 
 ## 1. Fiziksel katman
 
@@ -42,7 +42,9 @@ Aşağıdaki adresler **protokol (0 tabanlı)** adreslerdir. PLC/SCADA yazılım
 | 2 | SAMPLE_PERIOD_MS | uint16 | 100..10000 | 1000 | Örnekleme periyodu |
 | 3 | MOTOR_PWM_PERCENT | uint16 | 0..100 | 0 | Motor sürücü PWM oranı (Proje 03) |
 
-Aralık dışı değer yazılırsa slave değeri kabul etmez ve 03 (Illegal Data Value) istisnası döner.
+**Hedef davranış (protokol):** Aralık dışı değer yazılırsa slave değeri kabul etmez ve 03 (Illegal Data Value) istisnası döner.
+
+**Gerçekleşen davranış (firmware v1/v2):** Kullanılan kütüphane yazma isteğini kabul eder; firmware saniyede bir aralık dışı değeri varsayılana geri alır (HR0→0, HR1→600, HR2→1000). Yani istisna 03 dönmez. Bkz. proje README, "Bilinen sınırlamalar". Ayrıca şu an yalnızca HR0..HR2 tanımlıdır; HR3 (PWM) Proje 03 ile eklenecektir.
 
 ## 5. Coil ve Discrete Input
 
@@ -74,7 +76,7 @@ Slave, hata durumunda fonksiyon kodunun en üst bitini 1 yaparak (FC | 0x80) ve 
 | Kod | Ad | Ne zaman |
 |---|---|---|
 | 01 | Illegal Function | Desteklenmeyen fonksiyon kodu |
-| 02 | Illegal Data Address | Tanımsız adres veya adres+adet sınırı aşıyor |
+| 02 | Illegal Data Address | Tanımsız adres veya adres+adet sınırı aşıyor (**not:** kütüphane yalnızca başlangıç adresini denetler; IR7'nin ötesine uzanan okuma hata yerine 0 döner) |
 | 03 | Illegal Data Value | Adet veya değer geçersiz |
 | 04 | Slave Device Failure | Slave iç hatası |
 
