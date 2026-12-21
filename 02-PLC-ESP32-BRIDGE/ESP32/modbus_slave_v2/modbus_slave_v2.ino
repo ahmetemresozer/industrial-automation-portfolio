@@ -1,5 +1,6 @@
 /*
   Proje 02 - ESP32 Modbus RTU slave (DS18B20 sicaklik dugumu)
+  SURUM v2: sensor adresi bir kez bulunup saklanir (getTempC(adres)); 1-Wire hatti her turda taranmaz.
 
   Register haritasi: Register-Map/modbus-register-map.md
   Kutuphaneler (Library Manager): OneWire, DallasTemperature, modbus-esp8266

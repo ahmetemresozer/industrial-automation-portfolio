@@ -5,7 +5,7 @@ Kullanim (CMD):
     python error_tests.py COM5                 # otomatik + elle yapilan testler
     python error_tests.py COM5 --skip-manual   # yalniz otomatik testler
 
-Sonuclar ../Documentation/test_results.csv ve test_results.md dosyalarina yazilir.
+Sonuclar ../Documentation/test_results[_ETIKET].csv ve .md dosyalarina yazilir (--tag ile etiket verilir).
 Beklenen davranislar ../Register-Map/modbus-register-map.md dosyasindaki senaryolara dayanir.
 """
 import argparse
@@ -77,11 +77,13 @@ def automatic_tests(port, reads=100):
         record(1, "Normal okuma (IR 0-7)", "OK", classify(rr), False)
 
     # 2) Gecerli holding yazma ve geri okuma
-    call(c.write_register, 1, 700)
+    wr = call(c.write_register, 1, 700)
+    w_state = classify(wr)
     rr = call(c.read_holding_registers, 1, count=1)
     ok = classify(rr) == "OK" and rr.registers[0] == 700
     record(2, "Holding yazma (gecerli, HR1=700)", "yazilan deger geri okunur",
-           classify(rr) + (f", HR1={rr.registers[0]}" if classify(rr) == "OK" else ""), ok)
+           classify(rr) + (f", HR1={rr.registers[0]}" if classify(rr) == "OK" else ""), ok,
+           "" if w_state == "OK" else f"(yazma istegi basarisiz: {w_state}; okuma degil yazma kaybi)")
     call(c.write_register, 1, 600)
 
     # 3) Aralik disi holding yazma
@@ -207,17 +209,18 @@ def manual_tests(port):
     c.close()
 
 
-def save():
+def save(tag=""):
+    suffix = f"_{tag}" if tag else ""
     OUT_DIR.mkdir(exist_ok=True)
     keys = ["no", "senaryo", "beklenen", "sonuc", "durum", "not"]
-    with open(OUT_DIR / "test_results.csv", "w", newline="", encoding="utf-8-sig") as f:
+    with open(OUT_DIR / f"test_results{suffix}.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(results)
     lines = ["| # | Senaryo | Beklenen | Sonuc | Durum | Not |", "|---|---|---|---|---|---|"]
     for r in results:
         lines.append(f"| {r['no']} | {r['senaryo']} | {r['beklenen']} | {r['sonuc']} | {r['durum']} | {r['not']} |")
-    (OUT_DIR / "test_results.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (OUT_DIR / f"test_results{suffix}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     passed = sum(r["durum"] == "GECTI" for r in results)
     print(f"\n{passed}/{len(results)} test gecti. Kaydedildi: {OUT_DIR}")
 
@@ -226,12 +229,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("port")
     ap.add_argument("--skip-manual", action="store_true")
+    ap.add_argument("--tag", default="", help="dosya adina eklenir, ornek: v1_1000ms")
     ap.add_argument("--reads", type=int, default=100, help="test 10'daki okuma sayisi")
     args = ap.parse_args()
     automatic_tests(args.port, args.reads)
     if not args.skip_manual:
         manual_tests(args.port)
-    save()
+    save(args.tag)
 
 
 if __name__ == "__main__":
