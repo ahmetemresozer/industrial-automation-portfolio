@@ -2,6 +2,11 @@
 
 ESP32'yi bağımsız bir **sensör düğümü** olarak tasarlayıp RS485 üzerinden **Modbus RTU** ile bir master'a bağlayan proje. Master şimdilik bir Python programı (pymodbus); hedef, aynı protokolle bir Siemens S7-1200 PLC (CM 1241 RS485) ile konuşmak. Amaç yalnızca "çalıştırmak" değil; protokolü belgelemek, hata senaryolarını **ölçerek** test etmek ve bulunan sorunları dürüstçe kayda geçirmek.
 
+## Belgeler
+- **`Documentation/Gelistirme-Gunlugu.md`** — projenin baştan sona ayrıntılı anlatımı: ne yapıldı, neden, hangi hatalar çıktı, nasıl çözüldü, hangi ölçümler alındı.
+- `Register-Map/modbus-register-map.md` — protokol belgesi.
+- `Documentation/test_results_*` ve `link_quality.csv` — ham ölçüm verileri.
+
 ## Durum
 - [x] Protokol dokümanı (`Register-Map/modbus-register-map.md`)
 - [x] ESP32: DS18B20 okuma (engellemeyen, hata kodlu)
@@ -9,7 +14,7 @@ ESP32'yi bağımsız bir **sensör düğümü** olarak tasarlayıp RS485 üzerin
 - [x] Python master (pymodbus): okuma/yazma, timeout, hata sınıflandırma
 - [x] Hata senaryoları testi (14 senaryo, sonuçlar `Documentation/` içinde)
 - [x] Aralıklı okuma hatası (%4–5) kök neden analizi ve v2 ile giderilmesi (Bulgu 1)
-- [ ] Hat sonlandırma (120 Ω) deneyi
+- [x] Hat kalitesi ölçümü (9600 ve 115200 baud) ve sonlandırma doğrulaması
 - [ ] İkinci slave (adres 2, ikinci ESP32)
 - [ ] Bağlantı diyagramı
 - [ ] Demo videosu
@@ -36,13 +41,13 @@ DS18B20 ──► ESP32 DevKit V1 ──► MAX485 modülü ──► RS485 hatt
 | DS18B20 | DATA → GPIO4, DATA ile 3V3 arasında 4,7 kΩ pull-up |
 | MAX485 modülü (5 V) | VCC → VIN (5 V), DI → GPIO17 (TX2), RO → 1 kΩ → GPIO16 (RX2), GPIO16 ile GND arasında 2,2 kΩ (gerilim bölücü: 5 V → ~3,4 V), DE+RE birleşik → GPIO18 |
 | USB-RS485 dönüştürücü (CH340) | PC'de COM5. A↔A, B↔B, GND ortak |
-| Hat sonlandırma | **Henüz yok** (120 Ω deneyi planlı) |
+| Hat sonlandırma | Her iki modülde **dahili 120 Ω** var (multimetreyle doğrulandı: ayrıyken her biri 120 Ω, bağlıyken hat 60 Ω). Ek direnç takılmadı |
 
 Önemli: MAX485 modülü 5 V ile çalışır; RO çıkışı doğrudan ESP32'ye bağlanırsa giriş pini zarar görebilir, bu yüzden gerilim bölücü kullanılır.
 
 ## Yazılım
 - **Firmware:** `ESP32/modbus_slave_v1/` (ilk sürüm) ve `ESP32/modbus_slave_v2/` (sensör adresi önbellekli sürüm) — Arduino IDE 2.x; her klasör kendi adındaki `.ino` ile açılır; kütüphaneler: `OneWire`, `DallasTemperature`, `modbus-esp8266` (ModbusRTU).
-- **Master:** `Modbus/read_test.py` (hızlı okuma testi), `Modbus/error_tests.py` (14 senaryolu test paketi).
+- **Master:** `Modbus/read_test.py` (hızlı okuma testi), `Modbus/error_tests.py` (14 senaryolu test paketi), `Modbus/link_quality.py` (baud/kablo/sonlandırma karşılaştırması; sonuçları `Documentation/link_quality.csv` dosyasına ekler).
 - Python: 3.12, `pymodbus` 3.x, `pyserial`. pymodbus 3.x'te slave anahtar sözcüğü `device_id` (eski sürümlerde `slave`); betikler imzaya bakarak uygun olanı seçer.
 
 ## Register haritası (özet)
@@ -115,10 +120,33 @@ v2 koşularından birinde test 2 başarısız göründü (HR1=700 yazılıp 600 
 ### Bulgu 2 — Tanımsız register'lar hata yerine 0 döndürüyor
 IR0'dan 20 register okununca yalnızca IR0–7 tanımlı olduğu halde istisna gelmedi: `[248, 0, 0, 1, 0, 0, 1432, 1432, 0, 0, …, 0]`. Kütüphane yalnızca **başlangıç adresini** denetliyor. Modbus standardına göre istisna 02 dönmeliydi; bu bir sapmadır.
 
+### Bulgu 3 — Hat kalitesi: hız ve sonlandırma
+
+**Ölçüm koşulu:** v2 firmware, 21 cm RS485 hattı, hat her iki ucunda dahili 120 Ω ile sonlandırılmış, 1000 okuma/koşu.
+
+| Baud | Başarılı / 1000 | Hata | Gecikme min / ort / maks (ms) |
+|---|---|---|---|
+| 9600 | 1000 | %0,00 | 49 / 54 / 58 |
+| 115200 | 1000 | %0,00 | 14 / 22 / 24 |
+
+Ham veri: `Documentation/link_quality.csv`.
+
+**Gecikmenin çözümlemesi.** Bir istek-yanıt çifti yaklaşık 29 bayt taşır (8 bit + start + stop = 10 bit/bayt). Kabloda geçen süre 9600 baud'da ≈ 33 ms, 115200 baud'da ≈ 3 ms. Ölçülen ortalamadan bu süre çıkarılınca iki hızda da yaklaşık **20 ms** kalıyor (54 − 33 ≈ 21; 22 − 3 ≈ 19). Bu sabit pay, hızdan bağımsız olarak USB-RS485 dönüştürücü, USB ve işletim sistemi/Python tarafından geliyor. Hızı 12 kat artırmak gecikmeyi %60 azalttı ama sıfıra yaklaştırmadı; asıl darboğaz artık hat değil, master tarafı.
+
+**Sonlandırma — multimetreyle doğrulama.** Başlangıçta hatta direnç olmadığı varsayılmıştı; ilk iki ölçüm satırı yanlışlıkla "sonlandırma yok" diye kaydedilmişti (düzeltildi). Varsayımı sınamak için devre **güçsüzken** (USB'ler çıkarılı) multimetre Ω konumunda ölçüldü. Ölçüm önce probların birbirine değdirilmesiyle (≈ 0 Ω) doğrulandı.
+
+| Ölçüm | Okunan A–B direnci |
+|---|---|
+| Hat bağlıyken (iki modül A-A, B-B bağlı) | ≈ 60 Ω |
+| MAX485 modülü, hattan ayrılmış | ≈ 120 Ω |
+| USB-RS485 dönüştürücü, hattan ayrılmış | ≈ 120 Ω |
+
+İki paralel 120 Ω = 60 Ω; ölçümler tutarlı. Yani **iki modülün her birinde fabrikadan 120 Ω sonlandırma var**, hat zaten iki ucundan sonlandırılmış. Elde 120 Ω direnç olmasına rağmen ek direnç **takılmadı**: üçüncü bir direnç paralel yük ≈ 40 Ω yaparak sürücüyü gereksiz zorlardı. Dirençleri devre dışı bırakmak için bir jumper/anahtar bulunamadı; çıkarmak lehimli parçayı sökmeyi gerektirdiğinden sonlandırmasız karşılaştırma yapılmadı (modüle zarar riski). Tam yöntem ve gerekçeler: `Documentation/Gelistirme-Gunlugu.md`, Bölüm 9.2.
+
 ## Bilinen sınırlamalar
 - Aralık dışı Holding Register yazımı istisna 03 üretmez; firmware değeri saniyede bir varsayılana geri alır (protokol dokümanında hedef/gerçek ayrı belirtildi).
 - Okuma aralığı tanımsız register'lara taşarsa istisna 02 yerine 0 döner (yalnızca başlangıç adresi denetlenir).
-- Hat sonlandırma (120 Ω) ve polarizasyon direnci yok; hat kısa olduğu için çalışıyor, uzun hatta güvenilir kabul edilemez.
+- Hat yalnızca **21 cm** ve dahili 120 Ω ile her iki ucundan sonlandırılmış olarak ölçüldü. Sonlandırmasız hat, uzun kablo (metre mertebesi) ve polarizasyon dirençleri denenmedi; bu konfigürasyonlarda davranış bilinmiyor.
 - Akım ve titreşim register'ları (IR1, IR2) şimdilik 0; Proje 03 donanımı ile dolacak.
 - Gerçek bir PLC ile test edilmedi; master şu an Python.
 - v1 firmware'inde sensör döngüsüyle eşzamanlı okuma hataları vardı (%4–5); v2'de 1000 örnekte gözlenmedi. Daha uzun hat ve yüksek baud hızında doğrulanmadı.
@@ -127,7 +155,6 @@ IR0'dan 20 register okununca yalnızca IR0–7 tanımlı olduğu halde istisna g
 Bu projedeki her ölçüm gerçek donanımdan alınmıştır (ESP32 + MAX485 + USB-RS485). Python tarafını sınamak için geliştirme sırasında sanal (pty) bir slave simülatörü kullanıldı; **o simülatörün çıktıları sonuç olarak yayımlanmadı.**
 
 ## Sonraki adımlar
-1. 120 Ω sonlandırma ve polarizasyon deneyi, 19200 baud denemesi.
-2. İkinci ESP32 ile adres 2; tek hatta iki slave.
-3. Bağlantı diyagramı ve kısa demo videosu.
-4. PLC (CM 1241) ile test — TIA Portal lisansı çözülünce.
+1. İkinci ESP32 ile adres 2; tek hatta iki slave.
+2. Bağlantı diyagramı ve kısa demo videosu.
+3. PLC (CM 1241) ile test — TIA Portal lisansı çözülünce.
