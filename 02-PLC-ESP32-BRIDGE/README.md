@@ -16,7 +16,7 @@ ESP32'yi bağımsız bir **sensör düğümü** olarak tasarlayıp RS485 üzerin
 - [x] Aralıklı okuma hatası (%4–5) kök neden analizi ve v2 ile giderilmesi (Bulgu 1)
 - [x] Hat kalitesi ölçümü (9600 ve 115200 baud) ve sonlandırma doğrulaması
 - [ ] İkinci slave (adres 2, ikinci ESP32)
-- [ ] Bağlantı diyagramı
+- [x] Bağlantı diyagramı
 - [ ] Demo videosu
 - [ ] Gerçek PLC ile test
 
@@ -30,6 +30,11 @@ Devrenin gerçek fotoğrafları `Documentation/Photos/` klasöründedir.
 | ![Test çıktısı](Documentation/Photos/03-test-output.png) | `error_tests.py` terminal çıktısı |
 
 ## Mimari
+![Bağlantı şeması](Documentation/Diagrams/baglanti-semasi.png)
+
+*Şema, kurulan gerçek devreyi gösterir (pinler ve direnç değerleri firmware ve ölçümlerle aynıdır). Kaynak dosya: `Documentation/Diagrams/baglanti-semasi.svg`.*
+
+Blok akışı:
 ```
 DS18B20 ──► ESP32 DevKit V1 ──► MAX485 modülü ──► RS485 hattı (A/B) ──► USB-RS485 ──► PC (Python / pymodbus)
 ```
@@ -155,6 +160,6 @@ Ham veri: `Documentation/link_quality.csv`.
 Bu projedeki her ölçüm gerçek donanımdan alınmıştır (ESP32 + MAX485 + USB-RS485). Python tarafını sınamak için geliştirme sırasında sanal (pty) bir slave simülatörü kullanıldı; **o simülatörün çıktıları sonuç olarak yayımlanmadı.**
 
 ## Sonraki adımlar
-1. İkinci ESP32 ile adres 2; tek hatta iki slave.
-2. Bağlantı diyagramı ve kısa demo videosu.
+1. İkinci ESP32 ile adres 2; tek hatta iki slave. **Bekliyor:** ikinci bir MAX485 modülü gerekiyor (elde yok). Hatta iki dahili 120 Ω'a ek olarak üçüncüsü gelirse ≈ 40 Ω yük oluşur; orta düğümde sonlandırmanın devre dışı bırakılması gerekecek.
+2. Kısa demo videosu.
 3. PLC (CM 1241) ile test — TIA Portal lisansı çözülünce.

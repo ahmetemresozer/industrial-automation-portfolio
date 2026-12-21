@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1100" height="700" fill="#ffffff"/>
+  <text x="550" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#111">Proje 02 — ESP32 Modbus RTU slave: bağlantı şeması</text>
+  <text x="550" y="58" text-anchor="middle" font-size="13" fill="#555">Gerçek kurulum: DS18B20 → ESP32 → MAX485 (5 V) → RS485 (A/B) → USB-RS485 → PC (COM5)</text>
+
+  <!-- DS18B20 -->
+  <rect x="30" y="130" width="150" height="150" rx="8" fill="#eaf4ff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="105" y="158" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f5fa8">DS18B20</text>
+  <text x="105" y="176" text-anchor="middle" font-size="12" fill="#333">sıcaklık sensörü</text>
+  <text x="48" y="212" font-size="13" fill="#333">VDD</text>
+  <text x="48" y="237" font-size="13" fill="#333">DATA</text>
+  <text x="48" y="262" font-size="13" fill="#333">GND</text>
+
+  <!-- ESP32 -->
+  <rect x="330" y="100" width="190" height="400" rx="8" fill="#f1f8e9" stroke="#3a7d2c" stroke-width="2"/>
+  <text x="425" y="130" text-anchor="middle" font-size="16" font-weight="bold" fill="#3a7d2c">ESP32 DevKit V1</text>
+  <text x="425" y="148" text-anchor="middle" font-size="12" fill="#333">(CP2102, USB ile programlanır)</text>
+  <text x="344" y="212" font-size="13" fill="#333">3V3</text>
+  <text x="344" y="237" font-size="13" fill="#333">GPIO4</text>
+  <text x="344" y="262" font-size="13" fill="#333">GND</text>
+  <text x="506" y="212" text-anchor="end" font-size="13" fill="#333">VIN (5 V)</text>
+  <text x="506" y="262" text-anchor="end" font-size="13" fill="#333">GPIO17 (TX2)</text>
+  <text x="506" y="312" text-anchor="end" font-size="13" fill="#333">GPIO16 (RX2)</text>
+  <text x="506" y="432" text-anchor="end" font-size="13" fill="#333">GPIO18</text>
+  <text x="506" y="462" text-anchor="end" font-size="13" fill="#333">GND</text>
+
+  <!-- MAX485 -->
+  <rect x="690" y="180" width="170" height="260" rx="8" fill="#fff4e5" stroke="#c76a00" stroke-width="2"/>
+  <text x="775" y="208" text-anchor="middle" font-size="16" font-weight="bold" fill="#c76a00">MAX485 modülü</text>
+  <text x="775" y="226" text-anchor="middle" font-size="12" fill="#333">5 V · dahili 120 Ω</text>
+  <text x="704" y="262" font-size="13" fill="#333">VCC</text>
+  <text x="704" y="287" font-size="13" fill="#333">DI</text>
+  <text x="704" y="312" font-size="13" fill="#333">RO</text>
+  <text x="704" y="337" font-size="13" fill="#333">DE + RE (birleşik)</text>
+  <text x="704" y="362" font-size="13" fill="#333">GND</text>
+  <text x="846" y="392" text-anchor="end" font-size="13" fill="#333">A</text>
+  <text x="846" y="417" text-anchor="end" font-size="13" fill="#333">B</text>
+
+  <!-- USB-RS485 -->
+  <rect x="930" y="340" width="150" height="130" rx="8" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+  <text x="1005" y="368" text-anchor="middle" font-size="14" font-weight="bold" fill="#6a1b9a">USB-RS485</text>
+  <text x="1005" y="385" text-anchor="middle" font-size="12" fill="#333">dönüştürücü (COM5)</text>
+  <text x="1005" y="402" text-anchor="middle" font-size="12" fill="#333">dahili 120 Ω</text>
+  <text x="944" y="432" font-size="13" fill="#333">A</text>
+  <text x="944" y="457" font-size="13" fill="#333">B</text>
+
+  <!-- PC -->
+  <rect x="930" y="520" width="150" height="70" rx="8" fill="#eeeeee" stroke="#555" stroke-width="2"/>
+  <text x="1005" y="550" text-anchor="middle" font-size="14" font-weight="bold" fill="#333">PC</text>
+  <text x="1005" y="568" text-anchor="middle" font-size="12" fill="#333">Python / pymodbus</text>
+
+  <!-- Wires: DS18B20 -->
+  <polyline points="180,208 250,208 250,208 330,208" fill="none" stroke="#d32f2f" stroke-width="2.5"/>
+  <polyline points="180,233 330,233" fill="none" stroke="#f9a825" stroke-width="2.5"/>
+  <polyline points="180,258 330,258" fill="none" stroke="#212121" stroke-width="2.5"/>
+  <!-- pull-up 4.7k between DATA line and 3V3 line -->
+  <circle cx="270" cy="208" r="3.5" fill="#d32f2f"/>
+  <circle cx="270" cy="233" r="3.5" fill="#f9a825"/>
+  <rect x="262" y="214" width="16" height="14" fill="#fff" stroke="#555" stroke-width="1.5"/>
+  <line x1="270" y1="208" x2="270" y2="214" stroke="#555" stroke-width="1.5"/>
+  <line x1="270" y1="228" x2="270" y2="233" stroke="#555" stroke-width="1.5"/>
+  <text x="270" y="190" text-anchor="middle" font-size="12" fill="#333">4,7 kΩ</text>
+  <text x="270" y="203" text-anchor="middle" font-size="11" fill="#555">pull-up</text>
+
+  <!-- ESP32 -> MAX485 -->
+  <polyline points="520,208 600,208 600,258 690,258" fill="none" stroke="#d32f2f" stroke-width="2.5"/>
+  <polyline points="520,258 570,258 570,283 690,283" fill="none" stroke="#1565c0" stroke-width="2.5"/>
+  <!-- RO divider -->
+  <polyline points="690,308 640,308 600,308" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+  <rect x="592" y="302" width="0" height="0"/>
+  <rect x="560" y="302" width="40" height="12" fill="#fff" stroke="#555" stroke-width="1.5"/>
+  <text x="580" y="296" text-anchor="middle" font-size="12" fill="#333">1 kΩ</text>
+  <polyline points="560,308 520,308" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+  <circle cx="540" cy="308" r="3.5" fill="#2e7d32"/>
+  <line x1="540" y1="308" x2="540" y2="324" stroke="#555" stroke-width="1.5"/>
+  <rect x="534" y="324" width="12" height="32" fill="#fff" stroke="#555" stroke-width="1.5"/>
+  <text x="556" y="344" font-size="12" fill="#333">2,2 kΩ</text>
+  <line x1="540" y1="356" x2="540" y2="372" stroke="#555" stroke-width="1.5"/>
+  <text x="540" y="386" text-anchor="middle" font-size="11" fill="#555">GND</text>
+  <text x="640" y="326" text-anchor="middle" font-size="11" fill="#2e7d32">RO → ~3,4 V</text>
+  <polyline points="520,428 610,428 610,333 690,333" fill="none" stroke="#6d4c41" stroke-width="2.5"/>
+  <polyline points="520,458 650,458 650,358 690,358" fill="none" stroke="#212121" stroke-width="2.5"/>
+
+  <!-- RS485 A/B -->
+  <polyline points="860,388 915,388 915,428 930,428" fill="none" stroke="#ef6c00" stroke-width="3"/>
+  <polyline points="860,413 900,413 900,453 930,453" fill="none" stroke="#00838f" stroke-width="3"/>
+  <text x="880" y="486" text-anchor="middle" font-size="12" fill="#333">RS485 hattı: A–A, B–B (~21 cm)</text>
+
+  <!-- USB -->
+  <line x1="1005" y1="470" x2="1005" y2="520" stroke="#555" stroke-width="3"/>
+  <text x="1015" y="498" font-size="12" fill="#333">USB</text>
+
+  <!-- Notes -->
+  <rect x="30" y="560" width="600" height="110" rx="6" fill="#fafafa" stroke="#bbb"/>
+  <text x="44" y="584" font-size="12" fill="#333">• RO çıkışı 5 V'tur; 1 kΩ + 2,2 kΩ bölücü ile ESP32 girişine ≈ 3,4 V verilir.</text>
+  <text x="44" y="604" font-size="12" fill="#333">• DE ve RE pinleri birleştirilip GPIO18 ile sürülür (gönder/al yönü).</text>
+  <text x="44" y="624" font-size="12" fill="#333">• Her iki modülde dahili 120 Ω var (A–B ölçümü: bağlıyken ≈ 60 Ω). Ek direnç takılmadı.</text>
+  <text x="44" y="652" font-size="10" fill="#777">Modbus RTU · 9600 8N1 · slave adresi 1 · ESP32 kartın onboard LED'i GPIO2 (coil 0)</text>
+</svg>
