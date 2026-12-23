@@ -4,6 +4,19 @@ ESP32'ye bir sıcaklık sensörü bağladım ve sıcaklığı RS485 hattı üzer
 
 ![Bağlantı şeması](Documentation/Diagrams/baglanti-semasi.png)
 
+## Fotoğraflar
+**Devrenin genel görünümü**
+
+![Devrenin genel görünümü](Documentation/Photos/01-devre.jpg)
+
+**Bağlantıların yakın çekimi**
+
+![Bağlantıların yakın çekimi](Documentation/Photos/02-baglanti.jpg)
+
+**Python ile okuma çıktısı**
+
+![read_test.py çıktısı](Documentation/Photos/03-test.png)
+
 ## Parçalar
 - ESP32 DevKit V1
 - DS18B20 sıcaklık sensörü (DATA → GPIO4, 4,7 kΩ pull-up)
