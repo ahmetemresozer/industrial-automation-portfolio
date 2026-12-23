@@ -24,6 +24,29 @@ ESP32'ye bir sıcaklık sensörü bağladım ve sıcaklığı RS485 hattı üzer
 - USB-RS485 dönüştürücü
 - 1 kΩ + 2,2 kΩ gerilim bölücü: MAX485'in 5 V çıkışını ESP32 girişi için yaklaşık 3,4 V'a düşürür
 
+## Bağlantılar
+**DS18B20 sensörü**
+
+| Sensör ucu | Nereye | Not |
+|---|---|---|
+| VDD | ESP32 3V3 | |
+| DATA | ESP32 GPIO4 (kartta D4) | DATA ile 3V3 arasında 4,7 kΩ |
+| GND | ESP32 GND | |
+
+**MAX485 modülü**
+
+| MAX485 ucu | Nereye | Not |
+|---|---|---|
+| VCC | ESP32 VIN (5 V) | |
+| GND | ESP32 GND | |
+| DI | ESP32 GPIO17 (kartta TX2) | ESP32'nin gönderdiği veri |
+| RO | 1 kΩ üzerinden ESP32 GPIO16 (kartta RX2) | GPIO16 ile GND arasında 2,2 kΩ |
+| DE ve RE | ESP32 GPIO18 (kartta D18) | İki uç birleştirildi; gönderme/alma yönünü seçer |
+| A | USB-RS485 A | |
+| B | USB-RS485 B | |
+
+**Bilgisayar:** ESP32 USB kablosuyla (kod yükleme ve güç), USB-RS485 dönüştürücü ayrı bir USB portuna (COM5) takılı.
+
 ## Ne yapıyor?
 - ESP32 adresi 1 olan bir Modbus slave. Hız 9600 baud.
 - Python sıcaklığı, hata kodunu ve her saniye artan bir sayacı okur.
