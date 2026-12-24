@@ -4,6 +4,11 @@ ESP32'ye bir sıcaklık sensörü bağladım ve sıcaklığı RS485 hattı üzer
 
 ![Bağlantı şeması](Documentation/Diagrams/baglanti-semasi.png)
 
+## Video
+Sensör torbanın altındayken Python ile okunan sıcaklık düşüyor; sonda ESP32'deki LED yanıyor.
+
+https://github.com/user-attachments/assets/9f01a96c-2ad3-4c36-b3d4-75d80eec2050
+
 ## Fotoğraflar
 **Devrenin genel görünümü**
 
